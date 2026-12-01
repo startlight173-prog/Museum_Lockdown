@@ -30,7 +30,10 @@ run_rule_tests :-
     run_test(stabiliser_secures_mask, test_stabiliser_secures_mask),
     run_test(override_chip_restores_argus, test_override_chip_restores_argus),
     run_test(partial_state_keeps_playing, test_partial_state_keeps_playing),
-    run_test(full_win_requires_both, test_full_win_requires_both).
+    run_test(full_win_requires_both, test_full_win_requires_both),
+    run_test(saved_mask_cannot_be_taken_again, test_saved_mask_cannot_be_taken_again),
+    run_test(capture_loss, test_capture_loss),
+    run_test(escape_loss, test_escape_loss).
 
 run_test(Name, Goal) :-
     ( Goal
@@ -139,3 +142,26 @@ test_full_win_requires_both :-
     apply_effect(set_argus_restored),
     check_end,
     game_status(won).
+
+test_saved_mask_cannot_be_taken_again :-
+    reset_game,
+    apply_effect(set_mask_saved),
+    apply_effect(set_player_at(archive)),
+    apply_effect(set_holder(aurora_mask, room(archive))),
+    \+ apply_player_action(take(aurora_mask)),
+    holder(aurora_mask, room(archive)).
+
+test_capture_loss :-
+    reset_game,
+    apply_effect(set_player_at(archive)),
+    apply_effect(set_adversary_at(argus, archive)),
+    apply_effect(add_alarm(4)),
+    check_end,
+    game_status(lost(capture)).
+
+test_escape_loss :-
+    reset_game,
+    apply_effect(set_holder(aurora_mask, agent(magpie))),
+    apply_effect(set_adversary_at(magpie, loading_bay)),
+    check_end,
+    game_status(lost(escape)).

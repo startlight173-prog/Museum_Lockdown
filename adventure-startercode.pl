@@ -1,4 +1,4 @@
-/* <The name of this game>, by <your name goes here>. */
+/* MUSEUM LOCKDOWN: THE AURORA MASK, by Group 7. */
 
 :- dynamic i_am_at/1, at/2, holding/1.
 :- retractall(at(_, _)), retractall(i_am_at(_)).

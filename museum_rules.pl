@@ -197,6 +197,12 @@ passage_open(_, _).
 item_can_be_taken_now(override_chip) :-
     chip_visible(true),
     !.
+item_can_be_taken_now(aurora_mask) :-
+    mask_saved,
+    !,
+    fail.
+item_can_be_taken_now(aurora_mask) :-
+    !.
 item_can_be_taken_now(_).
 
 take_side_effect(aurora_mask) :-
