@@ -1,1 +1,6 @@
 .DS_Store
+
+# [M3] planner runtime artifacts (regenerated on every enemy turn)
+adversary_problem_generated.pddl
+*.pddl.soln
+*.soln

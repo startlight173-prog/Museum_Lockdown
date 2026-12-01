@@ -33,7 +33,8 @@ museum_lockdown_init :-
     ensure_loaded(WorldFile),
     join_path(Dir, 'museum_ui.pl', UiFile),
     ensure_loaded(UiFile),
-    load_state_source(Dir).
+    load_state_source(Dir),
+    load_planner_source(Dir).          % [M3] planner bridge / enemy_phase
 
 entry_directory(Dir) :-
     ( source_file(museum_lockdown_init, File)
@@ -61,6 +62,20 @@ load_state_source(Dir) :-
 
 join_path(Dir, Name, Path) :-
     atomic_list_concat([Dir, '/', Name], Path).
+
+/* [M3] Load the planner bridge (enemy_phase/0, build_problem/3,
+   request_plan/2, validate_action/1, execute_action/1, fallback_action/2).
+   It is consulted AFTER the state and rule sources so Member 3's real
+   enemy_phase/0 takes precedence over Member 2's temporary placeholder
+   (SWI-Prolog prints a harmless "Redefined static procedure enemy_phase/0"
+   note). This is a safe no-op when the file is absent, so Member 1's entry
+   point still runs without Member 3.                                 */
+load_planner_source(Dir) :-
+    join_path(Dir, 'museum_planner.pl', PlannerFile),
+    ( exists_file(PlannerFile)
+    -> consult(PlannerFile)
+    ; true
+    ).
 
 /* Game session ------------------------------------------------------ */
 
