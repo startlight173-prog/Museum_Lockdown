@@ -67,6 +67,7 @@ test_snapshot_after_reset :-
         false,
         false,
         false,
+        search,
         playing,
         0
     )).

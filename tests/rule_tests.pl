@@ -21,9 +21,16 @@ run_rule_tests :-
     run_test(take_from_same_room, test_take_from_same_room),
     run_test(take_from_wrong_room_fails, test_take_from_wrong_room_fails),
     run_test(take_over_capacity_fails, test_take_over_capacity_fails),
+    run_test(duplicate_take_fails, test_duplicate_take_fails),
+    run_test(capacity_at_five_rejects_extra, test_capacity_at_five_rejects_extra),
     run_test(drop_returns_item_to_room, test_drop_returns_item_to_room),
     run_test(recover_mask_from_magpie, test_recover_mask_from_magpie),
-    run_test(access_card_unlocks_archive, test_access_card_unlocks_archive).
+    run_test(access_card_unlocks_archive, test_access_card_unlocks_archive),
+    run_test(uv_lamp_reveals_chip, test_uv_lamp_reveals_chip),
+    run_test(stabiliser_secures_mask, test_stabiliser_secures_mask),
+    run_test(override_chip_restores_argus, test_override_chip_restores_argus),
+    run_test(partial_state_keeps_playing, test_partial_state_keeps_playing),
+    run_test(full_win_requires_both, test_full_win_requires_both).
 
 run_test(Name, Goal) :-
     ( Goal
@@ -53,6 +60,22 @@ test_take_over_capacity_fails :-
     \+ apply_player_action(take(aurora_mask)),
     \+ holding(aurora_mask).
 
+test_duplicate_take_fails :-
+    reset_game,
+    apply_effect(set_player_at(security_office)),
+    apply_player_action(take(access_card)),
+    \+ apply_player_action(take(access_card)),
+    inventory(Items),
+    length(Items, 1).
+
+test_capacity_at_five_rejects_extra :-
+    reset_game,
+    apply_effect(set_holder(stabiliser, player)),
+    apply_effect(set_holder(aurora_mask, player)),
+    apply_effect(set_holder(access_card, player)),
+    inventory_weight(5),
+    \+ can_carry(uv_lamp).
+
 test_drop_returns_item_to_room :-
     reset_game,
     apply_effect(set_player_at(security_office)),
@@ -76,3 +99,43 @@ test_access_card_unlocks_archive :-
     apply_effect(set_holder(access_card, player)),
     apply_player_action(use(access_card)),
     door_state(archive_door, open).
+
+test_uv_lamp_reveals_chip :-
+    reset_game,
+    apply_effect(set_player_at(security_office)),
+    apply_effect(set_holder(uv_lamp, player)),
+    apply_player_action(use(uv_lamp)),
+    chip_visible(true).
+
+test_stabiliser_secures_mask :-
+    reset_game,
+    apply_effect(set_door_state(archive_door, open)),
+    apply_effect(set_player_at(archive)),
+    apply_effect(set_holder(stabiliser, player)),
+    apply_effect(set_holder(aurora_mask, player)),
+    apply_player_action(use(stabiliser)),
+    mask_saved,
+    holder(aurora_mask, room(archive)),
+    \+ holder(stabiliser, _).
+
+test_override_chip_restores_argus :-
+    reset_game,
+    apply_effect(set_chip_visible(true)),
+    apply_effect(set_player_at(security_office)),
+    apply_effect(set_holder(override_chip, player)),
+    apply_player_action(use(override_chip)),
+    argus_restored,
+    \+ holder(override_chip, _).
+
+test_partial_state_keeps_playing :-
+    reset_game,
+    apply_effect(set_mask_saved),
+    check_end,
+    game_status(playing).
+
+test_full_win_requires_both :-
+    reset_game,
+    apply_effect(set_mask_saved),
+    apply_effect(set_argus_restored),
+    check_end,
+    game_status(won).

@@ -114,6 +114,76 @@ apply_player_action(wait) :-
     game_status(playing),
     !.
 
+apply_player_action(move(_)) :-
+    write('You cannot go that way.'), nl,
+    fail.
+
+apply_player_action(take(Item)) :-
+    format('You cannot take ~w right now.~n', [Item]),
+    fail.
+
+apply_player_action(drop(Item)) :-
+    format('You are not carrying ~w.~n', [Item]),
+    fail.
+
+apply_player_action(use(access_card)) :-
+    ( holder(access_card, player),
+      player_at(Room),
+      access_card_location(Room),
+      door_state(archive_door, open)
+    -> write('The archive is already unlocked.'), nl
+    ;  write('You need the Access Card and must be at the Security Office or Archive.'), nl
+    ),
+    fail.
+
+apply_player_action(use(uv_lamp)) :-
+    ( holder(uv_lamp, player),
+      player_at(security_office),
+      chip_visible(true)
+    -> write('The override slot has already been revealed.'), nl
+    ;  write('You need the UV Lamp in the Security Office.'), nl
+    ),
+    fail.
+
+apply_player_action(use(stabiliser)) :-
+    ( player_at(archive),
+      door_state(archive_door, open),
+      holder(stabiliser, player),
+      holder(aurora_mask, player),
+      mask_saved
+    -> write('The Aurora Mask is already secured.'), nl
+    ;  write('You need the Aurora Mask and Stabiliser inside the open Archive.'), nl
+    ),
+    fail.
+
+apply_player_action(use(override_chip)) :-
+    ( player_at(security_office),
+      holder(override_chip, player),
+      chip_visible(true),
+      argus_restored
+    -> write('ARGUS has already been restored.'), nl
+    ;  write('You need the exposed Override Chip in the Security Office.'), nl
+    ),
+    fail.
+
+apply_player_action(use(Item)) :-
+    format('You cannot use ~w here.~n', [Item]),
+    fail.
+
+recover_mask(player, magpie, Room) :-
+    game_status(playing),
+    holder(aurora_mask, agent(magpie)),
+    player_at(Room),
+    adversary_at(magpie, Room),
+    can_carry(aurora_mask),
+    apply_effect(set_holder(aurora_mask, player)),
+    apply_effect(add_alarm(1)),
+    !.
+
+recover_mask(_, _, _) :-
+    write('You cannot recover the mask right now.'), nl,
+    fail.
+
 access_card_location(security_office).
 access_card_location(archive).
 
@@ -137,6 +207,19 @@ take_side_effect(_).
 /* -------------------------------------------------------------------------
  * Randomness and temporary M3/M4 placeholders.
  * ---------------------------------------------------------------------- */
+
+random_event :-
+    game_status(playing),
+    !,
+    random_between(1, 6, Event),
+    ( Event =:= 1
+    -> apply_effect(add_alarm(1)),
+       write('The gallery lights flicker and the alert level rises.'), nl
+    ; Event =:= 2
+    -> apply_effect(add_alarm(-1)),
+       write('A sensor blind spot gives you a moment to breathe.'), nl
+    ;  true
+    ).
 
 random_event.
 

@@ -121,10 +121,12 @@ apply_effect(set_chip_visible(Boolean)) :-
     bump_state_version.
 
 apply_effect(set_mask_saved) :-
+    retractall(mask_saved),
     assertz(mask_saved),
     bump_state_version.
 
 apply_effect(set_argus_restored) :-
+    retractall(argus_restored),
     assertz(argus_restored),
     bump_state_version.
 
@@ -134,6 +136,7 @@ apply_effect(set_last_known_player(Room)) :-
     bump_state_version.
 
 apply_effect(set_flag(Name)) :-
+    retractall(event_flag(Name)),
     assertz(event_flag(Name)),
     bump_state_version.
 
@@ -180,6 +183,7 @@ state_snapshot(snapshot(
     ChipVisible,
     MaskSaved,
     ArgusRestored,
+    CurrentPhase,
     Status,
     Version
 )) :-
@@ -193,6 +197,7 @@ state_snapshot(snapshot(
     chip_visible(ChipVisible),
     flag_value(mask_saved, MaskSaved),
     flag_value(argus_restored, ArgusRestored),
+    current_phase(CurrentPhase),
     game_status(Status),
     state_version(Version).
 
