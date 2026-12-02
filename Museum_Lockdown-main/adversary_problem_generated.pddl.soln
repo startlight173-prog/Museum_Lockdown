@@ -1,0 +1,5 @@
+(move magpie east_gallery atrium)
+(move argus archive security_office)
+(steal_mask_from_player magpie player atrium)
+(lock_archive argus)
+(track_player argus security_office atrium)

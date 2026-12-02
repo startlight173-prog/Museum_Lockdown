@@ -1,0 +1,5 @@
+(move magpie east_gallery atrium)
+(move magpie atrium west_gallery)
+(move argus archive security_office)
+(take_mask_from_room magpie west_gallery)
+(patrol argus security_office atrium)
