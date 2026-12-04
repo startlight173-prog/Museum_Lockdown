@@ -58,7 +58,7 @@ test_snapshot_after_reset :-
     reset_game,
     state_snapshot(snapshot(
         atrium,
-        east_gallery,
+        loading_bay,
         archive,
         room(west_gallery),
         locked,

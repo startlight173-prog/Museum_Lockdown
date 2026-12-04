@@ -53,7 +53,7 @@
     (conn west_gallery restoration_lab)
 
     ;; --- adversary and player positions ---
-    (at magpie east_gallery)
+    (at magpie loading_bay)
     (at argus archive)
     (player_at atrium)
 

@@ -185,8 +185,12 @@ advance_adversaries_body :-
     ( next_plan_action(Action)
     -> remember_plan_observation,
        ( valid_planned_action(Action)
-       -> pop_plan_action(Action),
-          execute_action(Action)
+       -> ( actor_ready_for_action(Action)
+          -> pop_plan_action(Action),
+             execute_action(Action)
+          ; action_actor(Action, Actor),
+            execute_action(wait(Actor))
+          )
        ; request_replan(invalid_action(Action)),
          perform_fallback
        )
@@ -203,11 +207,36 @@ pop_plan_action(Action) :-
 perform_fallback :-
     current_phase(Phase),
     primary_fallback_agent(Phase, Agent),
-    ( catch(fallback_action(Agent, Action), _, fail),
+    ( actor_ready_for_agent(Agent),
+      catch(fallback_action(Agent, Action), _, fail),
       valid_planned_action(Action)
     -> execute_action(Action)
     ; execute_action(wait(Agent))
     ).
+
+action_actor(Action, Actor) :-
+    functor(Action, _, 1),
+    !,
+    arg(1, Action, Actor).
+action_actor(Action, Actor) :-
+    arg(1, Action, Actor).
+
+actor_ready_for_action(Action) :-
+    action_actor(Action, Actor),
+    actor_ready_for_agent(Actor).
+
+actor_ready_for_agent(argus).
+actor_ready_for_agent(magpie) :-
+    current_phase(interdiction),
+    turn_left(T),
+    0 is T mod 3.
+actor_ready_for_agent(magpie) :-
+    current_phase(recovery),
+    turn_left(T),
+    0 is T mod 2.
+actor_ready_for_agent(magpie) :-
+    turn_left(T),
+    0 is T mod 3.
 
 primary_fallback_agent(interdiction, argus).
 primary_fallback_agent(endgame, argus).

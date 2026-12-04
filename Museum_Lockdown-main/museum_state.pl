@@ -30,7 +30,7 @@
 reset_game :-
     clear_dynamic_state,
     assertz(player_at(atrium)),
-    assertz(adversary_at(magpie, east_gallery)),
+    assertz(adversary_at(magpie, loading_bay)),
     assertz(adversary_at(argus, archive)),
     assertz(door_state(archive_door, locked)),
     assertz(turn_left(40)),

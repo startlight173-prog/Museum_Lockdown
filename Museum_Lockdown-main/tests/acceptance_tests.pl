@@ -49,6 +49,9 @@ m4_scenario(endgame) :-
     apply_effect(set_holder(aurora_mask, room(archive))),
     apply_effect(set_mask_saved).
 
+m4_magpie_ready :-
+    debug_set_turn_left(39).
+
 m4_plan_actors(Plan, Actors) :-
     findall(Agent,
             ( member(Action, Plan), arg(1, Action, Agent) ),
@@ -191,18 +194,20 @@ test(request_replan_discards_plan_and_records_reason) :-
 
 test(advance_executes_exactly_one_plan_action) :-
     m4_fresh,
-    Move = move(magpie, east_gallery, atrium),
+    m4_magpie_ready,
+    Move = move(magpie, loading_bay, east_gallery),
     m4_install_plan([Move, wait(magpie)]),
     advance_adversaries,
-    assertion(adversary_at(magpie, atrium)),
+    assertion(adversary_at(magpie, east_gallery)),
     assertion(active_plan([wait(magpie)])).
 
 test(no_solution_uses_a_legal_fallback,
      [setup(disable_planner), cleanup(enable_planner)]) :-
     m4_fresh,
+    m4_magpie_ready,
     advance_adversaries,
     assertion(last_replan_reason(no_solution_or_empty_plan)),
-    assertion(adversary_at(magpie, atrium)),
+    assertion(adversary_at(magpie, east_gallery)),
     assertion(game_status(playing)).
 
 test(terminal_state_freezes_planning_and_execution) :-

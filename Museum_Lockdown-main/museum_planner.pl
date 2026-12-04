@@ -230,7 +230,7 @@ ensure_runner_loaded :-
 %  Snapshot = state(Player, Magpie, Argus, MaskHolder, Door, Alarm, Phase, Version)
 planner_snapshot(state(Player, Magpie, Argus, Mask, Door, Alarm, Phase, Version)) :-
     ( player_at(P)              -> Player  = P ; Player  = atrium ),
-    ( adversary_at(magpie, M)   -> Magpie  = M ; Magpie  = east_gallery ),
+    ( adversary_at(magpie, M)   -> Magpie  = M ; Magpie  = loading_bay ),
     ( adversary_at(argus, A)    -> Argus   = A ; Argus   = archive ),
     ( holder(aurora_mask, H)    -> Mask    = H ; Mask    = room(west_gallery) ),
     ( door_state(archive_door, D) -> Door  = D ; Door    = locked ),
@@ -448,8 +448,7 @@ generate_plan :-
     retractall(plan_context(_,_)),
     mask_holder_now(MaskNow),
     assert(plan_context(Phase, MaskNow)),
-    bump_plan_version,
-    announce_plan(Actions).
+    bump_plan_version.
 
 bump_plan_version :-
     ( plan_version(N0) -> true ; N0 = 0 ),
@@ -616,8 +615,7 @@ execute_action(patrol(Agent, _From, To)) :-
 execute_action(escape(magpie, _Room)) :-
     apply_plan_effect(set_flag(magpie_escaped)),
     announce('~nMagpie slips out through the Loading Bay with the mask!~n').
-execute_action(wait(Agent)) :-
-    announce_agent('~w waits and watches.~n', Agent).
+execute_action(wait(_)).
 execute_action(_).
 
 /* Route every effect through Member 2's apply_effect/1 when it works;
@@ -678,12 +676,6 @@ agent_label(A, A).
 room_name(Room, Label) :-
     ( current_predicate(room_label/2), room_label(Room, L) -> Label = L
     ; Label = Room ).
-
-announce_plan(Actions) :-
-    planner_verbose(true), is_list(Actions), Actions \== [], !,
-    length(Actions, N),
-    format('~n(A new adversary plan with ~w step(s) is generated.)~n', [N]).
-announce_plan(_).
 
 log_illegal_action(Action) :-
     format(user_error, '[M3] Rejected illegal planned action: ~q~n', [Action]),

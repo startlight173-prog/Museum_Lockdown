@@ -27,9 +27,9 @@
     (conn west_gallery atrium)
     (conn west_gallery restoration_lab)
 
-    (at magpie east_gallery)
+    (at magpie atrium)
     (at argus archive)
-    (player_at atrium)
+    (player_at archive)
 
     (player_has_mask player)
 
@@ -44,6 +44,6 @@
   )
 
   (:goal
-    (and (magpie_has_mask magpie) (spotted atrium) (door_is locked))
+    (magpie_has_mask magpie)
   )
 )
