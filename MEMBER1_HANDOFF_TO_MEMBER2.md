@@ -152,7 +152,7 @@ item_weight(override_chip, 0).
 | Stabiliser | `room(restoration_lab)` |
 | Override Chip | `room(security_office)`，`chip_visible(false)` |
 | Archive 门 | `locked` |
-| 剩余回合 | 40 |
+| 剩余回合 | 30 |
 | 警报 | 0 |
 | 游戏状态 | `playing` |
 | 事件标志 | 无 |

@@ -71,12 +71,12 @@ test(start_then_north_moves_player, Room == security_office) :-
     user:n,
     user:player_at(Room).
 
-test(successful_move_consumes_one_turn, Turns == 39) :-
+test(successful_move_consumes_one_turn, Turns == 29) :-
     user:reset_game,
     user:n,
     user:turn_left(Turns).
 
-test(failed_move_consumes_no_turn, Turns == 40) :-
+test(failed_move_consumes_no_turn, Turns == 30) :-
     user:reset_game,
     \+ user:take_turn(move(s)),
     user:turn_left(Turns).
@@ -86,7 +86,7 @@ test(three_starts_leave_identical_state) :-
     user:reset_game,
     user:reset_game,
     user:player_at(atrium),
-    user:turn_left(40),
+    user:turn_left(30),
     user:alarm(0).
 
 test(fixed_seed_reproduces_world_and_plan_after_enemy_turn) :-

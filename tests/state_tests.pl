@@ -34,7 +34,7 @@ test_reset_state_is_fresh :-
     player_at(atrium),
     adversary_at(argus, archive),
     game_status(playing),
-    turn_left(40),
+    turn_left(30),
     alarm(0),
     holder(aurora_mask, room(west_gallery)).
 
@@ -63,7 +63,7 @@ test_snapshot_after_reset :-
         room(west_gallery),
         locked,
         0,
-        40,
+        30,
         false,
         false,
         false,

@@ -50,7 +50,7 @@ m4_scenario(endgame) :-
     apply_effect(set_mask_saved).
 
 m4_magpie_ready :-
-    debug_set_turn_left(39).
+    debug_set_turn_left(30).
 
 m4_plan_actors(Plan, Actors) :-
     findall(Agent,

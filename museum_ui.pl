@@ -203,7 +203,7 @@ sum_weights([W|Rest], Total) :-
 show_status :-
     nl,
     ( turn_left(T)
-    -> format('Power remaining: ~w turns (of 40)~n', [T])
+    -> format('Power remaining: ~w turns (of 30)~n', [T])
     ; write('Power remaining: unknown (state module missing)~n')
     ),
     ( alarm(A)
