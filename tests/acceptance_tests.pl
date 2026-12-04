@@ -277,4 +277,66 @@ test(replanning_increments_the_plan_version, [nondet]) :-
 
 :- end_tests(m4_real_planning).
 
+/* 四种真实终局都通过完整 take_turn/1 回合控制器和真实 Planner。 */
+
+:- begin_tests(m4_end_to_end, [condition(user:planner_available)]).
+
+test(complete_game_wins_with_real_planner) :-
+    start_with_seed(11),
+    m4_run_actions([
+        move(n),
+        take(access_card),
+        use(access_card),
+        move(w),
+        take(uv_lamp),
+        take(stabiliser),
+        move(e),
+        use(uv_lamp),
+        take(override_chip),
+        use(override_chip),
+        drop(uv_lamp),
+        move(w),
+        move(s),
+        take(aurora_mask),
+        move(e),
+        move(e),
+        move(n),
+        use(stabiliser)
+    ]),
+    assertion(game_status(won)).
+
+test(capture_end_to_end) :-
+    m4_fresh,
+    set_seed(1),
+    apply_effect(set_adversary_at(argus, atrium)),
+    apply_effect(set_player_at(atrium)),
+    m4_set_alarm(4),
+    take_turn(wait),
+    assertion(game_status(lost(capture))),
+    assertion(\+ take_turn(wait)).
+
+test(escape_end_to_end) :-
+    m4_fresh,
+    set_seed(1),
+    apply_effect(set_holder(aurora_mask, agent(magpie))),
+    apply_effect(set_adversary_at(magpie, loading_bay)),
+    take_turn(wait),
+    assertion(game_status(lost(escape))),
+    assertion(\+ take_turn(wait)).
+
+test(power_failure_end_to_end) :-
+    m4_fresh,
+    set_seed(1),
+    debug_set_turn_left(1),
+    take_turn(wait),
+    assertion(game_status(lost(power))),
+    assertion(\+ take_turn(wait)).
+
+:- end_tests(m4_end_to_end).
+
+m4_run_actions([]).
+m4_run_actions([Action|Rest]) :-
+    take_turn(Action),
+    m4_run_actions(Rest).
+
 :- run_tests.
