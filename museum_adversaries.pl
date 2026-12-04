@@ -73,7 +73,9 @@ phase_goal(endgame,
            '(and (secured security_office) (at magpie security_office))').
 
 restored_phase_goal(search, '(magpie_has_mask magpie)').
-restored_phase_goal(interdiction, '(magpie_has_mask magpie)').
+restored_phase_goal(interdiction, Goal) :-
+    player_location(Player),
+    format(atom(Goal), '(at magpie ~w)', [Player]).
 restored_phase_goal(recovery, '(escaped magpie)').
 restored_phase_goal(endgame, '(at magpie security_office)').
 

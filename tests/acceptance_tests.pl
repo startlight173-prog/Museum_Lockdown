@@ -121,6 +121,14 @@ test(restored_argus_is_not_given_a_hostile_goal) :-
     phase_goal(search, Goal),
     assertion(Goal == '(magpie_has_mask magpie)').
 
+test(restored_interdiction_does_not_force_magpie_to_steal) :-
+    m4_scenario(interdiction),
+    apply_effect(set_player_at(security_office)),
+    apply_effect(set_argus_restored),
+    phase_goal(interdiction, Goal),
+    assertion(sub_atom(Goal, _, _, _, '(at magpie security_office)')),
+    assertion(\+ sub_atom(Goal, _, _, _, '(magpie_has_mask magpie)')).
+
 :- end_tests(m4_phases_and_goals).
 
 
