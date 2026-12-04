@@ -51,6 +51,7 @@ apply_player_action(take(Item)) :-
     item_can_be_taken_now(Item),
     can_carry(Item),
     apply_effect(set_holder(Item, player)),
+    announce_pickup(Item),
     take_side_effect(Item),
     !.
 
@@ -61,6 +62,7 @@ apply_player_action(take(aurora_mask)) :-
     adversary_at(magpie, Room),
     can_carry(aurora_mask),
     apply_effect(set_holder(aurora_mask, player)),
+    announce_pickup(aurora_mask),
     raise_alarm('The struggle raises the alarm.'),
     !.
 
@@ -213,6 +215,10 @@ raise_alarm(Message) :-
     apply_effect(add_alarm(1)),
     alarm(Level),
     format('~w Alert level is now ~w/5.~n', [Message, Level]).
+
+announce_pickup(Item) :-
+    item_weight(Item, Weight),
+    format('You take ~w. Weight: ~w.~n', [Item, Weight]).
 
 
 /* -------------------------------------------------------------------------
