@@ -1,3 +1,0 @@
-(move magpie atrium east_gallery)
-(move magpie east_gallery archive)
-(steal_mask_from_player magpie player archive)

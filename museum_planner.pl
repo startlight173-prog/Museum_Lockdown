@@ -9,7 +9,8 @@
    given and to a plan becoming empty or illegal.
 
    Public interface (see Museum_Lockdown_Team_Roles_Final.md §7):
-     enemy_phase/0        called by Member 1's take_turn/1
+     enemy_phase/0        standalone M3 compatibility entry
+                          (Member 1's main loop calls M4 advance_adversaries/0)
      build_problem/3      (+Snapshot, +GoalPDDL, -ProblemPath)
      request_plan/2       (+ProblemPath, -Actions)
      validate_action/1    (+Action)  runtime legality check
@@ -32,10 +33,7 @@
              set_door_state(archive_door, State)
              set_last_known_player(Room)
              set_flag(Name)
-         If apply_effect/1 is absent or fails, a clearly-marked
-         DEVELOPMENT FALLBACK (m3_dev_apply/1) applies the effect
-         so the game still runs before Member 2 delivers. It is
-         bypassed automatically once apply_effect/1 works.
+         Effects must be applied through Member 2's apply_effect/1.
    * Member 4 (dynamics):
        - phase_goal/2 is used for the goal when present, else a
          built-in default goal per phase is used.
@@ -226,16 +224,23 @@ ensure_runner_loaded :-
    ============================================================ */
 
 %% planner_snapshot(-Snapshot)
-%  Snapshot = state(Player, Magpie, Argus, MaskHolder, Door, Alarm, Phase, Version)
+%  Derive the Planner view from Member 2's authoritative world snapshot.
 planner_snapshot(state(Player, Magpie, Argus, Mask, Door, Alarm, Phase, Version)) :-
-    ( player_at(P)              -> Player  = P ; Player  = atrium ),
-    ( adversary_at(magpie, M)   -> Magpie  = M ; Magpie  = east_gallery ),
-    ( adversary_at(argus, A)    -> Argus   = A ; Argus   = archive ),
-    ( holder(aurora_mask, H)    -> Mask    = H ; Mask    = room(west_gallery) ),
-    ( door_state(archive_door, D) -> Door  = D ; Door    = locked ),
-    ( alarm(L)                  -> Alarm   = L ; Alarm   = 0 ),
-    current_phase_hook(Phase),
-    ( state_version(V)          -> Version = V ; Version = 0 ).
+    state_snapshot(snapshot(
+        Player,
+        Magpie,
+        Argus,
+        Mask,
+        Door,
+        Alarm,
+        _Turns,
+        _ChipVisible,
+        _MaskSaved,
+        _ArgusRestored,
+        Phase,
+        _Status,
+        Version
+    )).
 
 current_phase_hook(Phase) :-
     ( current_predicate(current_phase/1), current_phase(P0) -> Phase = P0
@@ -405,7 +410,8 @@ known_action_name(escape).
    ============================================================ */
 
 %% enemy_phase
-%  Member 1's turn loop calls this once per successful player action.
+%  Standalone compatibility entry for M3's own tests. The integrated game
+%  uses Member 4's advance_adversaries/0 as its single enemy-turn entry.
 %  It (re)generates a plan only when needed, then performs exactly
 %  ONE validated adversary action (or a legal fallback).
 enemy_phase :-
@@ -446,8 +452,7 @@ generate_plan :-
     retractall(plan_context(_,_)),
     mask_holder_now(MaskNow),
     assert(plan_context(Phase, MaskNow)),
-    bump_plan_version,
-    announce_plan(Actions).
+    bump_plan_version.
 
 bump_plan_version :-
     ( plan_version(N0) -> true ; N0 = 0 ),
@@ -614,42 +619,12 @@ execute_action(patrol(Agent, _From, To)) :-
 execute_action(escape(magpie, _Room)) :-
     apply_plan_effect(set_flag(magpie_escaped)),
     announce('~nMagpie slips out through the Loading Bay with the mask!~n').
-execute_action(wait(Agent)) :-
-    announce_agent('~w waits and watches.~n', Agent).
+execute_action(wait(_)).
 execute_action(_).
 
-/* Route every effect through Member 2's apply_effect/1 when it works;
-   otherwise use the clearly-marked development fallback.           */
+/* Every planned effect must go through Member 2's state API. */
 apply_plan_effect(Effect) :-
-    ( current_predicate(apply_effect/1),
-      catch(apply_effect(Effect), _, fail)
-    -> true
-    ; m3_dev_apply(Effect) ).
-
-/* DEVELOPMENT FALLBACK ONLY. Bypassed once Member 2's apply_effect/1
-   accepts the effect vocabulary above. Idempotent (retractall+assert). */
-m3_dev_apply(set_adversary_at(Agent, To)) :-
-    retractall(adversary_at(Agent, _)), assert(adversary_at(Agent, To)),
-    m3_bump_state_version.
-m3_dev_apply(set_holder(aurora_mask, Holder)) :-
-    retractall(holder(aurora_mask, _)), assert(holder(aurora_mask, Holder)),
-    m3_bump_state_version.
-m3_dev_apply(set_door_state(Door, State)) :-
-    retractall(door_state(Door, _)), assert(door_state(Door, State)),
-    m3_bump_state_version.
-m3_dev_apply(set_last_known_player(Room)) :-
-    retractall(last_known_player(_)), assert(last_known_player(Room)).
-m3_dev_apply(set_flag(Name)) :-
-    ( event_flag(Name) -> true ; assert(event_flag(Name)) ),
-    m3_bump_state_version.
-m3_dev_apply(_).
-
-/* M3-private version bump used ONLY by the development fallback above,
-   so it never clashes with Member 2's own bump_state_version/0.       */
-m3_bump_state_version :-
-    ( current_predicate(state_version/1), state_version(V0) -> V1 is V0 + 1 ; V1 = 1 ),
-    retractall(state_version(_)),
-    assert(state_version(V1)).
+    apply_effect(Effect).
 
 /* ============================================================
    9. USER-FACING MESSAGES / LOGGING
@@ -676,12 +651,6 @@ agent_label(A, A).
 room_name(Room, Label) :-
     ( current_predicate(room_label/2), room_label(Room, L) -> Label = L
     ; Label = Room ).
-
-announce_plan(Actions) :-
-    planner_verbose(true), is_list(Actions), Actions \== [], !,
-    length(Actions, N),
-    format('~n(A new adversary plan with ~w step(s) is generated.)~n', [N]).
-announce_plan(_).
 
 log_illegal_action(Action) :-
     format(user_error, '[M3] Rejected illegal planned action: ~q~n', [Action]),

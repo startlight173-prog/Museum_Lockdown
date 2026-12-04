@@ -17,7 +17,8 @@
      - random_event/0          Member 2
      - check_end/0             Member 2
      - update_phase/0          Member 4
-     - enemy_phase/0           Member 3
+     - advance_adversaries/0   Member 4
+     - reset_adversaries/0     Member 4
 
    Until Member 2 delivers museum_state.pl, the entry file loads
    dev/state_stub.pl so movement and the UI can be tested.
@@ -34,7 +35,8 @@ museum_lockdown_init :-
     join_path(Dir, 'museum_ui.pl', UiFile),
     ensure_loaded(UiFile),
     load_state_source(Dir),
-    load_planner_source(Dir).          % [M3] planner bridge / enemy_phase
+    load_planner_source(Dir),
+    load_adversary_source(Dir).        % [M4] phases, obsolescence and replanning
 
 entry_directory(Dir) :-
     ( source_file(museum_lockdown_init, File)
@@ -63,17 +65,20 @@ load_state_source(Dir) :-
 join_path(Dir, Name, Path) :-
     atomic_list_concat([Dir, '/', Name], Path).
 
-/* [M3] Load the planner bridge (enemy_phase/0, build_problem/3,
-   request_plan/2, validate_action/1, execute_action/1, fallback_action/2).
-   It is consulted AFTER the state and rule sources so Member 3's real
-   enemy_phase/0 takes precedence over Member 2's temporary placeholder
-   (SWI-Prolog prints a harmless "Redefined static procedure enemy_phase/0"
-   note). This is a safe no-op when the file is absent, so Member 1's entry
-   point still runs without Member 3.                                 */
+/* [M3] Load the planner bridge (build_problem/3, request_plan/2,
+   validate_action/1, execute_action/1 and fallback_action/2).       */
 load_planner_source(Dir) :-
     join_path(Dir, 'museum_planner.pl', PlannerFile),
     ( exists_file(PlannerFile)
     -> consult(PlannerFile)
+    ; true
+    ).
+
+/* [M4] Load phase goals and the adversary turn controller after M3. */
+load_adversary_source(Dir) :-
+    join_path(Dir, 'museum_adversaries.pl', AdversaryFile),
+    ( exists_file(AdversaryFile)
+    -> consult(AdversaryFile)
     ; true
     ).
 
@@ -82,6 +87,7 @@ load_planner_source(Dir) :-
 start :-
     ( current_predicate(reset_game/0)
     -> reset_game,
+       call_if_available(reset_adversaries),
        intro_banner,
        instructions,
        show_status,
@@ -176,7 +182,7 @@ run_post_action_phase :-
        random_event,
        check_end,
        ( game_status(playing)
-       -> enemy_phase,
+       -> advance_adversaries,
           update_phase,
           check_end
        ; true

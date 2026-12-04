@@ -10,7 +10,7 @@
 ;;  instance required for submission.
 ;;
 ;;  Opening world (matches reset_game/0):
-;;     player   -> atrium          magpie -> east_gallery
+;;     player   -> atrium          magpie -> loading_bay
 ;;     argus    -> archive         mask   -> west_gallery (in the room)
 ;;     Archive door -> locked
 ;;
@@ -53,7 +53,7 @@
     (conn west_gallery restoration_lab)
 
     ;; --- adversary and player positions ---
-    (at magpie east_gallery)
+    (at magpie loading_bay)
     (at argus archive)
     (player_at atrium)
 

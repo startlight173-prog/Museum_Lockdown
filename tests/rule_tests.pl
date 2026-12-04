@@ -29,6 +29,7 @@ run_rule_tests :-
     run_test(uv_lamp_reveals_chip, test_uv_lamp_reveals_chip),
     run_test(stabiliser_secures_mask, test_stabiliser_secures_mask),
     run_test(override_chip_restores_argus, test_override_chip_restores_argus),
+    run_test(complete_action_route_can_win, test_complete_action_route_can_win),
     run_test(partial_state_keeps_playing, test_partial_state_keeps_playing),
     run_test(full_win_requires_both, test_full_win_requires_both),
     run_test(saved_mask_cannot_be_taken_again, test_saved_mask_cannot_be_taken_again),
@@ -130,6 +131,22 @@ test_override_chip_restores_argus :-
     argus_restored,
     \+ holder(override_chip, _).
 
+test_complete_action_route_can_win :-
+    reset_game,
+    maplist(apply_player_action,
+            [ move(n), take(access_card), use(access_card), drop(access_card),
+              move(w), take(uv_lamp), take(stabiliser), move(e),
+              use(uv_lamp), take(override_chip), use(override_chip)
+            ]),
+    check_end,
+    game_status(playing),
+    maplist(apply_player_action,
+            [ move(s), move(w), take(aurora_mask),
+              move(n), move(e), move(e), use(stabiliser)
+            ]),
+    check_end,
+    game_status(won).
+
 test_partial_state_keeps_playing :-
     reset_game,
     apply_effect(set_mask_saved),
@@ -165,3 +182,5 @@ test_escape_loss :-
     apply_effect(set_adversary_at(magpie, loading_bay)),
     check_end,
     game_status(lost(escape)).
+
+:- run_rule_tests.

@@ -89,6 +89,24 @@ test(three_starts_leave_identical_state) :-
     user:turn_left(40),
     user:alarm(0).
 
+test(fixed_seed_reproduces_world_and_plan_after_enemy_turn) :-
+    with_output_to(string(_),
+                   ( user:start_with_seed(42),
+                     user:quiet_planner,
+                     user:take_turn(move(w))
+                   )),
+    user:state_snapshot(FirstState),
+    user:active_plan(FirstPlan),
+    with_output_to(string(_),
+                   ( user:start_with_seed(42),
+                     user:quiet_planner,
+                     user:take_turn(move(w))
+                   )),
+    user:state_snapshot(SecondState),
+    user:active_plan(SecondPlan),
+    assertion(SecondState == FirstState),
+    assertion(SecondPlan == FirstPlan).
+
 test(terminal_state_blocks_actions) :-
     user:reset_game,
     user:debug_set_turn_left(1),

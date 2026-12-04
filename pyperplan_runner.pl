@@ -17,6 +17,10 @@
 %  After the process exits, reads and parses that .soln file.
 run_pyperplan_soln(Exe, Domain, Problem, Actions) :-
     soln_path_(Problem, SolnFile),
+    % 无解时 Pyperplan 不会生成新文件，必须先删除上一次的结果。
+    ( exists_file(SolnFile) -> delete_file(SolnFile) ; true ),
+    % 固定集合遍历顺序，同时继承 PATH 等原有系统环境。
+    setenv('PYTHONHASHSEED', '0'),
     setup_call_cleanup(
         process_create(Exe, [Domain, Problem],
                        [ stdout(null),              % don't capture logs
@@ -30,7 +34,7 @@ run_pyperplan_soln(Exe, Domain, Problem, Actions) :-
     ( exists_file(SolnFile)
     -> read_plan_file(SolnFile, Actions)
     ;  ( Status = exit(0)
-       -> throw(error(existence_error(file, SolnFile), _))
+       -> Actions = []                 % 正常结束但没有结果，表示问题无解。
        ;  format(user_error, "~s", [Stderr]),
           throw(error(pyperplan_failed(Status), _))
        )

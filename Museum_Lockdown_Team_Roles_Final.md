@@ -234,12 +234,13 @@ state_snapshot(Snapshot).
 | `plan_is_obsolete/0` | Member 4 | Member 4 | 判断当前计划是否应被丢弃 |
 | `request_replan/1` | Member 4 | Member 4 | 丢弃旧计划并请求重新生成 |
 | `advance_adversaries/0` | Member 4 | Member 1 | 让敌人执行一个计划动作 |
+| `reset_adversaries/0` | Member 4 | Member 1 | 重开游戏时清空旧计划与 M4 观察记录 |
 | `build_problem/3` | Member 3 | Member 4 | 由快照和 Goal 生成 Problem 路径 |
 | `request_plan/2` | Member 3 | Member 4 | 调用 Planner 并返回动作列表 |
 | `validate_action/1` | Member 3 | Member 4 | 对照当前世界检查计划动作 |
 | `execute_action/1` | Member 3 | Member 4 | 验证后通过 `apply_effect/1` 执行 |
 | `fallback_action/2` | Member 3 | Member 4 | 返回合法后备动作 |
-| `enemy_phase/0` | Member 3 | Member 1 | 重新验证或生成计划并推进一个动作 |
+| `enemy_phase/0` | Member 3 | 独立测试 | 保留的 M3 独立兼容入口；主回合使用 `advance_adversaries/0` |
 
 接口名称可以在 M0 微调，但参数顺序、返回方式和行为不能由个人私自改变。
 
@@ -269,7 +270,7 @@ run_post_action_phase :-
     random_event,
     check_end,
     game_status(playing),
-    enemy_phase,
+    advance_adversaries,
     update_phase,
     check_end.
 ```
@@ -297,7 +298,7 @@ run_post_action_phase :-
 
 ### 8.4 敌人阶段节奏
 
-- 每个成功玩家行动只进入一次 `enemy_phase/0`；
+- 每个成功玩家行动只进入一次 `advance_adversaries/0`；
 - 敌人阶段只执行一个经过验证的计划动作；
 - 计划顺序由 Planner 给出，不额外让两个敌人各行动一次；
 - 动作非法时，Member 4 丢弃剩余计划并请求 Member 3 重规划；

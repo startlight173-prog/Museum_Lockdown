@@ -30,7 +30,7 @@
 reset_game :-
     clear_dynamic_state,
     assertz(player_at(atrium)),
-    assertz(adversary_at(magpie, east_gallery)),
+    assertz(adversary_at(magpie, loading_bay)),
     assertz(adversary_at(argus, archive)),
     assertz(door_state(archive_door, locked)),
     assertz(turn_left(40)),
@@ -193,13 +193,13 @@ state_snapshot(snapshot(
     ( holder(aurora_mask, MaskHolder) -> true ; MaskHolder = none ),
     door_state(archive_door, DoorState),
     alarm(AlarmLevel),
-    turn_left(Turns),
-    chip_visible(ChipVisible),
+    ( turn_left(Turns) -> true ; Turns = 40 ),
+    ( chip_visible(ChipVisible) -> true ; ChipVisible = false ),
     flag_value(mask_saved, MaskSaved),
     flag_value(argus_restored, ArgusRestored),
-    current_phase(CurrentPhase),
-    game_status(Status),
-    state_version(Version).
+    ( catch(current_phase(CurrentPhase), _, fail) -> true ; CurrentPhase = search ),
+    ( game_status(Status) -> true ; Status = playing ),
+    ( state_version(Version) -> true ; Version = 0 ).
 
 flag_value(Name, true) :-
     call(Name),

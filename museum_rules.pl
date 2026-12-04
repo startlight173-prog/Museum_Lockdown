@@ -61,7 +61,7 @@ apply_player_action(take(aurora_mask)) :-
     adversary_at(magpie, Room),
     can_carry(aurora_mask),
     apply_effect(set_holder(aurora_mask, player)),
-    apply_effect(add_alarm(1)),
+    raise_alarm('The struggle raises the alarm.'),
     !.
 
 apply_player_action(drop(Item)) :-
@@ -78,7 +78,7 @@ apply_player_action(use(access_card)) :-
     access_card_location(Room),
     door_state(archive_door, locked),
     apply_effect(set_door_state(archive_door, open)),
-    apply_effect(add_alarm(1)),
+    raise_alarm('The Archive lock clicks open.'),
     !.
 
 apply_player_action(use(uv_lamp)) :-
@@ -87,7 +87,7 @@ apply_player_action(use(uv_lamp)) :-
     player_at(security_office),
     \+ chip_visible(true),
     apply_effect(set_chip_visible(true)),
-    apply_effect(add_alarm(1)),
+    raise_alarm('Ultraviolet light reveals the override slot.'),
     !.
 
 apply_player_action(use(stabiliser)) :-
@@ -177,7 +177,7 @@ recover_mask(player, magpie, Room) :-
     adversary_at(magpie, Room),
     can_carry(aurora_mask),
     apply_effect(set_holder(aurora_mask, player)),
-    apply_effect(add_alarm(1)),
+    raise_alarm('The struggle raises the alarm.'),
     !.
 
 recover_mask(_, _, _) :-
@@ -206,12 +206,17 @@ item_can_be_taken_now(aurora_mask) :-
 item_can_be_taken_now(_).
 
 take_side_effect(aurora_mask) :-
-    apply_effect(add_alarm(1)).
+    raise_alarm('The display sensor detects the mask moving.').
 take_side_effect(_).
+
+raise_alarm(Message) :-
+    apply_effect(add_alarm(1)),
+    alarm(Level),
+    format('~w Alert level is now ~w/5.~n', [Message, Level]).
 
 
 /* -------------------------------------------------------------------------
- * Randomness and temporary M3/M4 placeholders.
+ * Randomness. M3/M4 placeholders have been replaced by their real modules.
  * ---------------------------------------------------------------------- */
 
 random_event :-
@@ -228,22 +233,3 @@ random_event :-
     ).
 
 random_event.
-
-update_phase.
-
-enemy_phase.
-
-current_phase(recovery) :-
-    holder(aurora_mask, agent(magpie)),
-    !.
-
-current_phase(endgame) :-
-    mask_saved,
-    \+ argus_restored,
-    !.
-
-current_phase(interdiction) :-
-    holder(aurora_mask, player),
-    !.
-
-current_phase(search).

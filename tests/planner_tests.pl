@@ -18,10 +18,8 @@
      * real Pyperplan planning  (skipped automatically when no
                                  pyperplan executable is detected)
 
-   The world is loaded from museum_world.pl; the state facts are the
-   same ones Member 2 will own. Where Member 2's apply_effect/1 is
-   absent, execution is verified through Member 3's clearly-marked
-   development fallback, so the tests pass before Member 2 delivers.
+   The world and authoritative state/rules layers are loaded so these
+   tests exercise the same snapshot and effect interfaces as the game.
    ============================================================ */
 
 :- use_module(library(plunit)).
@@ -34,8 +32,12 @@ planner_tests_load :-
     file_directory_name(AbsoluteFile, TestsDir),
     file_directory_name(TestsDir, RootDir),
     pt_join(RootDir, 'museum_world.pl',   WorldFile),
+    pt_join(RootDir, 'museum_state.pl',   StateFile),
+    pt_join(RootDir, 'museum_rules.pl',   RulesFile),
     pt_join(RootDir, 'museum_planner.pl', PlannerFile),
     ensure_loaded(WorldFile),
+    ensure_loaded(StateFile),
+    ensure_loaded(RulesFile),
     ensure_loaded(PlannerFile),
     quiet_planner,                 % keep test output clean
     pt_ensure_planner_executable.  /* try to find pyperplan so the
@@ -348,6 +350,27 @@ test(planned_actions_validate_at_the_start_of_the_plan, [nondet]) :-
     user:build_problem(Snap, Goal, Path),
     user:request_plan(Path, [First|_]),
     assertion(user:validate_action(First)).
+
+test(unsolvable_problem_never_reuses_stale_solution, [nondet]) :-
+    pt_set_world(atrium, east_gallery, archive, room(west_gallery), locked),
+    user:planner_snapshot(Snap),
+    user:build_problem(Snap, '(secured atrium)', Path),
+    user:request_plan(Path, FirstPlan),
+    assertion(FirstPlan \== []),
+    user:build_problem(Snap, '(and (door_is locked) (door_is open))', Path),
+    user:request_plan(Path, SecondPlan),
+    assertion(SecondPlan == []).
+
+test(repeated_requests_are_reproducible, [nondet]) :-
+    pt_set_world(atrium, east_gallery, archive, room(west_gallery), locked),
+    user:planner_snapshot(Snap),
+    user:planner_goal(search, Snap, Goal),
+    user:build_problem(Snap, Goal, Path),
+    findall(Plan,
+            ( between(1, 4, _), user:request_plan(Path, Plan) ),
+            Plans),
+    sort(Plans, UniquePlans),
+    assertion(UniquePlans = [_]).
 
 :- end_tests(planning).
 

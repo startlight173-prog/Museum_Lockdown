@@ -144,7 +144,7 @@ item_weight(override_chip, 0).
 | 项目 | 初始值 |
 |---|---|
 | 玩家 | `atrium` |
-| Magpie | `east_gallery` |
+| Magpie | `loading_bay` |
 | ARGUS | `archive` |
 | Aurora Mask | `room(west_gallery)` |
 | Access Card | `room(security_office)` |
