@@ -33,10 +33,7 @@
              set_door_state(archive_door, State)
              set_last_known_player(Room)
              set_flag(Name)
-         If apply_effect/1 is absent or fails, a clearly-marked
-         DEVELOPMENT FALLBACK (m3_dev_apply/1) applies the effect
-         so the game still runs before Member 2 delivers. It is
-         bypassed automatically once apply_effect/1 works.
+         Effects must be applied through Member 2's apply_effect/1.
    * Member 4 (dynamics):
        - phase_goal/2 is used for the goal when present, else a
          built-in default goal per phase is used.
@@ -227,16 +224,23 @@ ensure_runner_loaded :-
    ============================================================ */
 
 %% planner_snapshot(-Snapshot)
-%  Snapshot = state(Player, Magpie, Argus, MaskHolder, Door, Alarm, Phase, Version)
+%  Derive the Planner view from Member 2's authoritative world snapshot.
 planner_snapshot(state(Player, Magpie, Argus, Mask, Door, Alarm, Phase, Version)) :-
-    ( player_at(P)              -> Player  = P ; Player  = atrium ),
-    ( adversary_at(magpie, M)   -> Magpie  = M ; Magpie  = loading_bay ),
-    ( adversary_at(argus, A)    -> Argus   = A ; Argus   = archive ),
-    ( holder(aurora_mask, H)    -> Mask    = H ; Mask    = room(west_gallery) ),
-    ( door_state(archive_door, D) -> Door  = D ; Door    = locked ),
-    ( alarm(L)                  -> Alarm   = L ; Alarm   = 0 ),
-    current_phase_hook(Phase),
-    ( state_version(V)          -> Version = V ; Version = 0 ).
+    state_snapshot(snapshot(
+        Player,
+        Magpie,
+        Argus,
+        Mask,
+        Door,
+        Alarm,
+        _Turns,
+        _ChipVisible,
+        _MaskSaved,
+        _ArgusRestored,
+        Phase,
+        _Status,
+        Version
+    )).
 
 current_phase_hook(Phase) :-
     ( current_predicate(current_phase/1), current_phase(P0) -> Phase = P0
@@ -618,38 +622,9 @@ execute_action(escape(magpie, _Room)) :-
 execute_action(wait(_)).
 execute_action(_).
 
-/* Route every effect through Member 2's apply_effect/1 when it works;
-   otherwise use the clearly-marked development fallback.           */
+/* Every planned effect must go through Member 2's state API. */
 apply_plan_effect(Effect) :-
-    ( current_predicate(apply_effect/1),
-      catch(apply_effect(Effect), _, fail)
-    -> true
-    ; m3_dev_apply(Effect) ).
-
-/* DEVELOPMENT FALLBACK ONLY. Bypassed once Member 2's apply_effect/1
-   accepts the effect vocabulary above. Idempotent (retractall+assert). */
-m3_dev_apply(set_adversary_at(Agent, To)) :-
-    retractall(adversary_at(Agent, _)), assert(adversary_at(Agent, To)),
-    m3_bump_state_version.
-m3_dev_apply(set_holder(aurora_mask, Holder)) :-
-    retractall(holder(aurora_mask, _)), assert(holder(aurora_mask, Holder)),
-    m3_bump_state_version.
-m3_dev_apply(set_door_state(Door, State)) :-
-    retractall(door_state(Door, _)), assert(door_state(Door, State)),
-    m3_bump_state_version.
-m3_dev_apply(set_last_known_player(Room)) :-
-    retractall(last_known_player(_)), assert(last_known_player(Room)).
-m3_dev_apply(set_flag(Name)) :-
-    ( event_flag(Name) -> true ; assert(event_flag(Name)) ),
-    m3_bump_state_version.
-m3_dev_apply(_).
-
-/* M3-private version bump used ONLY by the development fallback above,
-   so it never clashes with Member 2's own bump_state_version/0.       */
-m3_bump_state_version :-
-    ( current_predicate(state_version/1), state_version(V0) -> V1 is V0 + 1 ; V1 = 1 ),
-    retractall(state_version(_)),
-    assert(state_version(V1)).
+    apply_effect(Effect).
 
 /* ============================================================
    9. USER-FACING MESSAGES / LOGGING

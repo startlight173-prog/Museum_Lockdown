@@ -193,13 +193,13 @@ state_snapshot(snapshot(
     ( holder(aurora_mask, MaskHolder) -> true ; MaskHolder = none ),
     door_state(archive_door, DoorState),
     alarm(AlarmLevel),
-    turn_left(Turns),
-    chip_visible(ChipVisible),
+    ( turn_left(Turns) -> true ; Turns = 40 ),
+    ( chip_visible(ChipVisible) -> true ; ChipVisible = false ),
     flag_value(mask_saved, MaskSaved),
     flag_value(argus_restored, ArgusRestored),
-    current_phase(CurrentPhase),
-    game_status(Status),
-    state_version(Version).
+    ( catch(current_phase(CurrentPhase), _, fail) -> true ; CurrentPhase = search ),
+    ( game_status(Status) -> true ; Status = playing ),
+    ( state_version(Version) -> true ; Version = 0 ).
 
 flag_value(Name, true) :-
     call(Name),

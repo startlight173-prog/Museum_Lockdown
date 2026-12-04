@@ -18,10 +18,8 @@
      * real Pyperplan planning  (skipped automatically when no
                                  pyperplan executable is detected)
 
-   The world is loaded from museum_world.pl; the state facts are the
-   same ones Member 2 will own. Where Member 2's apply_effect/1 is
-   absent, execution is verified through Member 3's clearly-marked
-   development fallback, so the tests pass before Member 2 delivers.
+   The world and authoritative state/rules layers are loaded so these
+   tests exercise the same snapshot and effect interfaces as the game.
    ============================================================ */
 
 :- use_module(library(plunit)).
@@ -34,8 +32,12 @@ planner_tests_load :-
     file_directory_name(AbsoluteFile, TestsDir),
     file_directory_name(TestsDir, RootDir),
     pt_join(RootDir, 'museum_world.pl',   WorldFile),
+    pt_join(RootDir, 'museum_state.pl',   StateFile),
+    pt_join(RootDir, 'museum_rules.pl',   RulesFile),
     pt_join(RootDir, 'museum_planner.pl', PlannerFile),
     ensure_loaded(WorldFile),
+    ensure_loaded(StateFile),
+    ensure_loaded(RulesFile),
     ensure_loaded(PlannerFile),
     quiet_planner,                 % keep test output clean
     pt_ensure_planner_executable.  /* try to find pyperplan so the
