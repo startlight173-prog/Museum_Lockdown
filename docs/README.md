@@ -67,24 +67,26 @@ sudo apt-get install swi-prolog
 python3 -m pip install --user pyperplan
 ```
 
-找到安装目录：
+找到脚本安装目录：
 
 ```bash
-python3 -m pip show pyperplan
+python3 -c "import sysconfig; print(sysconfig.get_path('scripts'))"
 ```
 
-macOS 上常见位置：
+命令会输出类似下面这样的目录：
 
 ```text
-~/Library/Python/3.9/bin/pyperplan
+/Users/你的用户名/.local/bin
 ```
 
-可以加入 PATH：
+把这个目录加入 PATH。以 `.local/bin` 为例：
 
 ```bash
-echo 'export PATH="$HOME/Library/Python/3.9/bin:$PATH"' >> ~/.zshrc
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 ```
+
+如果输出的是 `~/Library/Python/3.x/bin` 这种目录，把上面命令里的路径替换成实际输出即可。
 
 验证：
 
@@ -112,8 +114,15 @@ where pyperplan
 
 ```bash
 swipl -q -f museum_lockdown.pl \
-  -g "planner_self_check" \
+  -g "start, planner_self_check" \
   -t halt
+```
+
+`planner_self_check` 需要读取已经初始化的世界状态，所以命令里必须先执行 `start.`。交互模式下也可以分两步：
+
+```prolog
+?- start.
+?- planner_self_check.
 ```
 
 正常输出应包含：
@@ -291,6 +300,8 @@ Magpie escaped with the Aurora Mask. You lose.
 - 玩家连续等待，没有去拿面具；
 - Magpie 自主寻找面具；
 - Magpie 到达 Loading Bay 后触发逃跑失败。
+
+看到 `Magpie escaped with the Aurora Mask. You lose.` 后演示即完成，不需要再输入命令。若继续运行循环，程序会提示游戏已经结束，这属于正常行为。
 
 ## 11. 展示 ARGUS 捕获失败流程
 
